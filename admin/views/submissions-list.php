@@ -11,7 +11,7 @@
         foreach ($statuses as $key => $label) {
             $active = $status === $key ? 'current' : '';
             $url    = add_query_arg(['status' => $key, 'paged' => 1]);
-            echo "<li><a href='" . esc_url($url) . "' class='{$active}'>{$label}</a></li>";
+            echo '<li><a href="' . esc_url( $url ) . '" class="' . esc_attr( $active ) . '">' . esc_html( $label ) . '</a></li>';
             if ($key !== 'replied') echo '<li> | </li>';
         }
         ?>

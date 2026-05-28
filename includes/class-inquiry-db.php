@@ -75,21 +75,36 @@ class Inquiry_DB
     public static function get_submissions(int $per_page = 20, int $offset = 0, string $status = 'all'): array
     {
         global $wpdb;
-        $table = $wpdb->prefix . self::TABLE;
+        $table = $wpdb->prefix . self::TABLE; // Trusted: comes from wpdb->prefix + const.
 
-        $where = $status !== 'all'
-            ? $wpdb->prepare('WHERE status = %s', $status)
-            : '';
+        if ($status !== 'all') {
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT * FROM `{$table}` WHERE status = %s ORDER BY created_at DESC LIMIT %d OFFSET %d",
+                    $status,
+                    $per_page,
+                    $offset
+                )
+            );
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $total = (int) $wpdb->get_var(
+                $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE status = %s", $status )
+            );
+        } else {
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT * FROM `{$table}` ORDER BY created_at DESC LIMIT %d OFFSET %d",
+                    $per_page,
+                    $offset
+                )
+            );
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}`" );
+        }
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $rows = $wpdb->get_results(
-            "SELECT * FROM {$table} {$where} ORDER BY created_at DESC LIMIT {$per_page} OFFSET {$offset}"
-        );
-
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} {$where}");
-
-        return compact('rows', 'total');
+        return compact( 'rows', 'total' );
     }
 
     /**

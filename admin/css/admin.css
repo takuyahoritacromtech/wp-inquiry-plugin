@@ -1,0 +1,24 @@
+/* WP Inquiry Form — Admin styles */
+
+#toplevel_page_wp-inquiry .wp-menu-image:before {
+    content: '\f466'; /* dashicons-email-alt */
+}
+
+/* Submissions table */
+.wp-list-table .column-id      { width: 50px; }
+.wp-list-table .column-status  { width: 130px; }
+.wp-list-table .column-date    { width: 120px; }
+.wp-list-table .column-message { }
+
+.inquiry-status-select {
+    font-size: 12px;
+    padding: 2px 4px;
+}
+
+/* Badge saved feedback */
+.inquiry-status-saved {
+    color: #46b450;
+    font-size: 11px;
+    margin-left: 6px;
+    display: none;
+}

@@ -1,0 +1,39 @@
+name: PHP Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }} syntax check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.0', '8.1', '8.2']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+
+      - name: Check PHP syntax (all files)
+        run: find . -name "*.php" -not -path "./vendor/*" -exec php -l {} \; | grep -v "No syntax errors"  && echo "Syntax errors found!" && exit 1 || echo "All files OK"
+
+      - name: Install PHPCS + WordPress Coding Standards
+        run: |
+          composer global require squizlabs/php_codesniffer wp-coding-standards/wpcs --no-interaction
+          phpcs --config-set installed_paths ~/.composer/vendor/wp-coding-standards/wpcs
+
+      - name: Run WPCS
+        run: |
+          phpcs --standard=WordPress-Core \
+                --extensions=php \
+                --ignore=vendor/ \
+                --runtime-set ignore_warnings_on_exit true \
+                .
